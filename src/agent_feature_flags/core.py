@@ -22,6 +22,7 @@ Example::
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from copy import deepcopy
 from dataclasses import dataclass, field
 from typing import Any
@@ -311,6 +312,21 @@ class AgentFeatureFlags:
 
     def __len__(self) -> int:
         return self.count()
+
+    def __contains__(self, name: object) -> bool:
+        """``True`` if a flag named *name* has been defined.
+
+        Enables ``"streaming" in flags`` membership tests.
+        """
+        return name in self._flags
+
+    def __iter__(self) -> Iterator[FeatureFlag]:
+        """Iterate over the defined :class:`FeatureFlag` objects.
+
+        Flags are yielded in sorted name order so iteration is deterministic.
+        """
+        for _, flag in sorted(self._flags.items()):
+            yield flag
 
     def __repr__(self) -> str:
         return (
