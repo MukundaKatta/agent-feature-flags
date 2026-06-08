@@ -12,10 +12,17 @@ requires-python = ">=3.9"
 dependencies = []
 
 [project.optional-dependencies]
-dev = ["pytest>=7", "ruff>=0.4"]
+# Tests use the standard-library ``unittest`` framework, so no test runner is
+# required. ``ruff`` is kept for linting/formatting.
+dev = ["ruff>=0.4"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/agent_feature_flags"]
+
+# Ship the PEP 561 ``py.typed`` marker so downstream type checkers (mypy,
+# pyright) pick up the inline type hints.
+[tool.hatch.build.targets.wheel.force-include]
+"src/agent_feature_flags/py.typed" = "agent_feature_flags/py.typed"
 
 [tool.ruff]
 line-length = 88
